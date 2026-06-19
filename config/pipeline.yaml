@@ -1,0 +1,81 @@
+pipeline:
+  name: default
+  version: 1
+
+  stages:
+    - type: download
+      auto_flow: true
+      self_check:
+        enabled: true
+        rules:
+          - type: file_exists
+          - type: file_size_min
+            threshold_mb: 1
+
+    - type: asr
+      auto_flow: true
+      self_check:
+        enabled: true
+        rules:
+          - type: output_not_empty
+          - type: duration_match
+            tolerance_ratio: 0.8
+        llm_check:
+          enabled: false
+
+    - type: translate
+      auto_flow: false
+      self_check:
+        enabled: true
+        rules:
+          - type: segment_count_match
+          - type: no_untranslated
+        llm_check:
+          enabled: true
+          prompt: |
+            请检查以下播客翻译质量，关注：
+            1. 是否有遗漏段落未翻译
+            2. 说话人标注是否保持一致
+            3. 翻译是否准确、通顺
+            4. 专业术语翻译是否恰当
+
+    - type: summarize
+      auto_flow: true
+      self_check:
+        enabled: true
+        rules:
+          - type: length_range
+            min_chars: 200
+            max_chars: 2000
+        llm_check:
+          enabled: true
+          prompt: |
+            请检查以下播客摘要是否：
+            1. 覆盖了核心要点
+            2. 长度适中
+            3. 没有明显的事实错误
+
+    - type: transcript
+      auto_flow: true
+      self_check:
+        enabled: true
+        rules:
+          - type: file_exists
+          - type: format_valid
+
+    - type: tts
+      auto_flow: false
+      self_check:
+        enabled: true
+        rules:
+          - type: file_exists
+          - type: duration_match
+            tolerance_ratio: 0.9
+          - type: audio_not_silent
+        llm_check:
+          enabled: false
+
+    - type: distribute
+      auto_flow: false
+      self_check:
+        enabled: false

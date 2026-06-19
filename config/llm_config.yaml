@@ -1,0 +1,28 @@
+models:
+  translation:
+    provider: openai
+    model: gpt-4o
+    temperature: 0.3
+    max_tokens: 16384
+
+  summary:
+    provider: openai
+    model: gpt-4o
+    temperature: 0.5
+    max_tokens: 4096
+
+  self_check:
+    provider: openai
+    model: gpt-4o-mini
+    temperature: 0.1
+    max_tokens: 4096
+
+  topic_extraction:
+    provider: openai
+    model: gpt-4o-mini
+    temperature: 0.3
+    max_tokens: 2048
+
+# API Keys 通过环境变量配置，不在此文件中明文存储
+# OPENAI_API_KEY=sk-xxx
+# ANTHROPIC_API_KEY=sk-ant-xxx
